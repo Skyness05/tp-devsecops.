@@ -54,6 +54,31 @@ jobs:
           docker stop democyber-test
           docker rm democyber-test
 
+      # DAST : démarrer l'application pour le scan dynamique OWASP ZAP
+      - name: Start application for DAST
+        run: |
+          docker run -d --name democyber-dast -p 8080:8080 $DOCKER_IMAGE_NAME
+          # Attendre que l'application soit prête (max 60s)
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080/actuator/health && break
+            sleep 2
+          done
+
+      # DAST : scan OWASP ZAP (baseline) sur l'application en cours d'exécution
+      - name: OWASP ZAP baseline scan (DAST)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: 'http://localhost:8080'
+          cmd_options: '-a'            # inclure aussi les règles alpha
+          allow_issue_writing: false   # ne pas créer d'issues GitHub
+          fail_action: false           # mettre à true pour bloquer le pipeline si alertes
+          artifact_name: 'zap-report'  # rapport HTML/JSON/MD téléchargeable
+
+      # DAST : arrêter l'application
+      - name: Stop DAST application
+        if: always()
+        run: docker rm -f democyber-dast || true
+
       # Installer Java 21
       - name: Set up JDK 21
         uses: actions/setup-java@v5
