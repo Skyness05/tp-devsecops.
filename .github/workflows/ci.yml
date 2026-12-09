@@ -27,6 +27,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Sauvegarder le rapport Gitleaks (une seule fois)
+            # Sauvegarder le rapport Gitleaks (une seule fois)
+      # Sauvegarder le rapport Gitleaks (une seule fois)
+
       - name: Upload Gitleaks report
         if: always()
         uses: actions/upload-artifact@v4
@@ -127,12 +130,3 @@ jobs:
             -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
             -Dsonar.java.binaries=target/classes
 
-      # Run SonarCloud scan
-      #- name: SonarCloud Scan
-       # uses: SonarSource/sonarcloud-github-action@master
-        #with:
-         # projectBaseDir: .
-          #args: >
-           # -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
-            #-Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
-            #-Dsonar.login=${{ secrets.SONAR_TOKEN }}
